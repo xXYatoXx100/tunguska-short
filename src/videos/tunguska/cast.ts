@@ -257,7 +257,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     case "apartment": {
       const hit = t >= CHE_GLASS_T;
-      add(out, cam, { i: 17, o: CHEL_M, okey: "CM" }, hit ? -659.4 : -660.0, 0.62, hit ? 3.1 : 4.2, 0.2, 1.0, hit ? { mode: "fall", look: 0.2, expr: "shock" } : { mode: "stand", look: 0.2, headTilt: -3 }, { mode: "stand" }, 1);
+      add(out, cam, { i: 17, o: CHEL_M, okey: "CM" }, -660.0, 0.62, hit ? 3.1 : 4.2, 0.2, 1.0, hit ? { mode: "fall", look: 0.2, expr: "shock" } : { mode: "stand", look: 0.2, headTilt: -3 }, { mode: "stand" }, 1);
       break;
     }
     default: break;

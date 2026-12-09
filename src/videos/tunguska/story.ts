@@ -178,7 +178,7 @@ const S7b = (f: number) => dolly([-162.2, 1.8, 40.3], FOCUS.seated, pushK(f, 990
 const S8a = (f: number) => dolly([34, 16, 46], [0, 2, 0], pushK(f, 1056, 0.0013), { fov: 50, roll: 0.03 });
 const S8b = (f: number) => dolly([20, 9, 27], [0, 1.5, 0], pushK(f, 1120, 0.0020), { fov: 44, roll: -0.04 });
 // 9: low among the fallen trunks
-const S9a = (f: number) => dolly([8, 2.2, 8], [30, 1.3, 30], pushK(f, 1170, 0.0015), { fov: 48, roll: 0.02 });
+const S9a = (f: number) => dolly([4, 2.0, 4], [28, 1.3, 28], pushK(f, 1170, 0.0015), { fov: 48, roll: 0.02 });
 const S9b = (f: number) => dolly([2, 1.5, 2], [18, 1.0, 18], pushK(f, 1220, 0.0018, 0.002, 30), { fov: 42, roll: -0.05 });
 // 10: the village under the glowing night sky
 const S10a = (f: number) => dolly([-84, 3.4, 16], [-97, 1.2, 31], pushK(f, 1264, 0.0012), { fov: 48, roll: -0.02 });
@@ -211,8 +211,8 @@ const S19b = (f: number) => dolly([-536, 3.0, -10], [OBS_X, 4.2, 7], pushK(f, 23
 const S20a = (f: number) => dolly([-660, 1.9, -9], [CHEL_X, 2.2, 5], pushK(f, 2378, 0.0013), { fov: 44, roll: 0.02 });
 const S20b = (f: number) => dolly([-658, 1.7, -5], [CHEL_X, 2.0, 5], pushK(f, 2420, 0.0019, 0.003, 28), { fov: 38, roll: -0.03 });
 // 21: apartment window
-const S21a = (f: number) => dolly([-660.5, 2.0, 0.8], [-659.8, 2.2, 5.8], pushK(f, 2483, 0.0012), { fov: 46 });
-const S21b = (f: number) => dolly([-660.2, 1.9, 1.8], [-659.7, 2.15, 5.8], pushK(f, 2530, 0.0020, 0.003, 30), { fov: 42, roll: 0.03 });
+const S21a = (f: number) => dolly([-660.0, 2.0, -1.0], [-659.9, 2.2, 5.8], pushK(f, 2483, 0.0012), { fov: 46 });
+const S21b = (f: number) => dolly([-659.9, 1.9, -0.2], [-659.9, 2.15, 5.8], pushK(f, 2530, 0.0020, 0.003, 30), { fov: 42, roll: 0.03 });
 // 22: the empty night sky over the observatory
 const S22a = (f: number) => dolly([-540, 4.2, -22], [OBS_X, 10, 16], pushK(f, 2662, 0.0010), { fov: 50, roll: -0.02 });
 const S22b = (f: number) => dolly([-540, 4.8, -17], [OBS_X, 12, 20], pushK(f, 2700, 0.0014), { fov: 44, roll: 0.03 });
@@ -306,7 +306,7 @@ export const DOF: Dof[] = [
   { f: 2378, cInf: 0 },
   { f: 2420, cInf: 10, focus: () => FOCUS.street },
   { f: 2483, cInf: 0 },
-  { f: 2530, cInf: 12, focus: () => [-659.5, 2.1, 4.6] as V3 },
+  { f: 2530, cInf: 12, focus: () => [-660, 2.1, 4.6] as V3 },
   { f: 2662, cInf: 0 },
   { f: 2700, cInf: 8, focus: () => FOCUS.sky },
 ];
