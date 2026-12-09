@@ -818,6 +818,7 @@ export class World {
     if (origin) {
       this.updateForest(id, t);
       this.charPatch.visible = this.charPatch.visible && id !== 17;
+      this.canopy.visible = id !== 9;
     }
     const fireOn = id >= 3 && id <= 7 || id === 10;
     for (const sp of this.fireGlow) sp.visible = fireOn;
