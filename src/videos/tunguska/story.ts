@@ -178,8 +178,8 @@ const S7b = (f: number) => dolly([-162.2, 1.8, 40.3], FOCUS.seated, pushK(f, 990
 const S8a = (f: number) => dolly([34, 16, 46], [0, 2, 0], pushK(f, 1056, 0.0013), { fov: 50, roll: 0.03 });
 const S8b = (f: number) => dolly([20, 9, 27], [0, 1.5, 0], pushK(f, 1120, 0.0020), { fov: 44, roll: -0.04 });
 // 9: low among the fallen trunks
-const S9a = (f: number) => dolly([4, 2.0, 4], [28, 1.3, 28], pushK(f, 1170, 0.0015), { fov: 48, roll: 0.02 });
-const S9b = (f: number) => dolly([2, 1.5, 2], [18, 1.0, 18], pushK(f, 1220, 0.0018, 0.002, 30), { fov: 42, roll: -0.05 });
+const S9a = (f: number) => dolly([0, 48, 42], [0, 0, 2], pushK(f, 1170, 0.0012), { fov: 56, roll: 0.02 });
+const S9b = (f: number) => dolly([0, 32, 28], [0, 0, 1], pushK(f, 1220, 0.0018, 0.002, 30), { fov: 48, roll: -0.05 });
 // 10: the village under the glowing night sky
 const S10a = (f: number) => dolly([-84, 3.4, 16], [-97, 1.2, 31], pushK(f, 1264, 0.0012), { fov: 48, roll: -0.02 });
 const S10b = (f: number) => dolly([-90, 2.3, 23], [FOCUS.glowCamp[0], 1.2, 31], pushK(f, 1310, 0.0017), { fov: 40, roll: 0.03 });
@@ -282,7 +282,7 @@ export const DOF: Dof[] = [
   { f: 1056, cInf: 0 },
   { f: 1120, cInf: 9 },
   { f: 1170, cInf: 10 },
-  { f: 1220, cInf: 14, focus: () => [24, 1.0, 24] as V3 },
+  { f: 1220, cInf: 14, focus: () => FOCUS.logs },
   { f: 1264, cInf: 0 },
   { f: 1310, cInf: 11, focus: () => FOCUS.glowCamp },
   { f: 1360, cInf: 9, focus: () => FOCUS.london },
