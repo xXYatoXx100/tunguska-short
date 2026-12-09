@@ -48,10 +48,27 @@ jobs:
                      os.path.basename(p), fill=(240, 240, 240))
           sheet.save('stills-sheet.jpg', quality=88)
           print('sheet', sheet.size)
+          tw, th = 500, 889
+          cols = 3
+          rows = (len(files) + cols - 1) // cols
+          detail = Image.new('RGB', (cols * (tw + 14), rows * (th + 36)), (14, 18, 24))
+          for i, p in enumerate(files):
+              im = Image.open(p).convert('RGB')
+              im.thumbnail((tw, th))
+              x = (i % cols) * (tw + 14) + (tw - im.width) // 2
+              y = (i // cols) * (th + 36) + 30
+              detail.paste(im, (x, y))
+              d = ImageDraw.Draw(detail)
+              d.text(((i % cols) * (tw + 14) + 8, (i // cols) * (th + 36) + 9),
+                     os.path.basename(p), fill=(240, 240, 240))
+          detail.save('stills-detail.jpg', quality=90)
+          print('detail', detail.size)
           PY
-          ls -la stills-sheet.jpg
+          ls -la stills-sheet.jpg stills-detail.jpg
       - uses: actions/upload-artifact@v4
         with:
           name: stills-sheet
-          path: stills-sheet.jpg
+          path: |
+            stills-sheet.jpg
+            stills-detail.jpg
           retention-days: 14
