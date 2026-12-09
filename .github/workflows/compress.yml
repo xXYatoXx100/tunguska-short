@@ -1,0 +1,42 @@
+name: Compress a rendered short for review
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Run whose tunguska-short-final artifact should be compressed
+        required: true
+      height:
+        description: Output height (720 = review copy)
+        default: '720'
+      crf:
+        description: x264 quality (higher = smaller)
+        default: '32'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Download the master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download ${{ inputs.run_id }} -n tunguska-short-final -D in
+      - name: Re-encode
+        run: |
+          ffmpeg -y -v warning -i in/final.mp4 \
+            -vf "scale=-2:${{ inputs.height }}" -c:v libx264 -crf ${{ inputs.crf }} -preset veryfast \
+            -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart review.mp4
+          ls -la review.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review-copy
+          path: review.mp4
+          retention-days: 14
