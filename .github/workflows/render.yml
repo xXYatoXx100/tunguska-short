@@ -166,6 +166,7 @@ jobs:
             FILTER="${FILTER}[$((n-1)):v]trim=start_frame=$LEAD,setpts=PTS-STARTPTS[v$ID]"
             FIRST=0
           done
+          FILTER="$FILTER;"
           for n in $(seq 1 20); do ID=$(printf '%02d' "$n"); FILTER="$FILTER[v$ID]"; done
           FILTER="${FILTER}concat=n=20:v=1:a=0[out]"
           "$FF" -y $INPUTS -filter_complex "$FILTER" -map "[out]" \
