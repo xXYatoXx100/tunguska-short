@@ -1,0 +1,57 @@
+name: Make a contact sheet from a stills artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Run that produced the stills artifact
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  sheet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Pillow
+        run: python3 -m pip install --disable-pip-version-check pillow
+      - name: Download stills
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download ${{ inputs.run_id }} -n stills -D in
+      - name: Build one labelled sheet
+        run: |
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          import glob, os
+          files = sorted(glob.glob('in/*.png'), key=lambda p: int(os.path.basename(p)[1:-4]))
+          print(len(files), 'frames')
+          tw, th = 340, 604
+          cols = 4
+          rows = (len(files) + cols - 1) // cols
+          sheet = Image.new('RGB', (cols * (tw + 12), rows * (th + 34)), (14, 18, 24))
+          for i, p in enumerate(files):
+              im = Image.open(p).convert('RGB')
+              im.thumbnail((tw, th))
+              x = (i % cols) * (tw + 12) + (tw - im.width) // 2
+              y = (i // cols) * (th + 34) + 28
+              sheet.paste(im, (x, y))
+              d = ImageDraw.Draw(sheet)
+              d.text(((i % cols) * (tw + 12) + 8, (i // cols) * (th + 34) + 8),
+                     os.path.basename(p), fill=(240, 240, 240))
+          sheet.save('stills-sheet.jpg', quality=88)
+          print('sheet', sheet.size)
+          PY
+          ls -la stills-sheet.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stills-sheet
+          path: stills-sheet.jpg
+          retention-days: 14
