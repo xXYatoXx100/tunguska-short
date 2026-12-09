@@ -198,7 +198,7 @@ const S14a = (f: number) => dolly([-426.5, 2.8, -5.0], [ANALOG_X, 1.7, 0.35], pu
 const S15a = (f: number) => dolly([-425.6, 2.5, -4.2], [ANALOG_X, 1.75, 0.35], pushK(f, 1802, 0.0016), { fov: 40, roll: 0.02 });
 const S15b = (f: number) => dolly([-424.6, 2.2, -3.4], [ANALOG_X, 1.7, 0.35], pushK(f, 1840, 0.0020), { fov: 36, roll: -0.03 });
 const S16a = (f: number) => dolly([-425.5, 2.8, -4.0], [ANALOG_X, 1.3, 0.35], pushK(f, 1895, 0.0014), { fov: 42, roll: -0.02 });
-const S16b = (f: number) => dolly([-416.5, 2.8, 4.2], [ANALOG_X, 1.2, 0.35], pushK(f, 1960, 0.0018), { fov: 44, roll: 0.04 });
+const S16b = (f: number) => dolly([-423.8, 2.6, -2.2], [ANALOG_X, 1.15, 0.35], pushK(f, 1960, 0.0018), { fov: 40, roll: 0.04 });
 // 17-18: the airburst over the forest
 const S17a = (f: number) => dolly([-12, 3.4, 30], [0, 19, 0], pushK(f, 2053, 0.0013), { fov: 54, roll: 0.02 });
 const S17b = (f: number) => dolly([-7, 2.6, 22], [0, 18, 0], pushK(f, 2085, 0.0018), { fov: 46, roll: -0.04 });
@@ -211,8 +211,8 @@ const S19b = (f: number) => dolly([-536, 3.0, -10], [OBS_X, 4.2, 7], pushK(f, 23
 const S20a = (f: number) => dolly([-660, 1.9, -9], [CHEL_X, 2.2, 5], pushK(f, 2378, 0.0013), { fov: 44, roll: 0.02 });
 const S20b = (f: number) => dolly([-658, 1.7, -5], [CHEL_X, 2.0, 5], pushK(f, 2420, 0.0019, 0.003, 28), { fov: 38, roll: -0.03 });
 // 21: apartment window
-const S21a = (f: number) => dolly([-664.5, 1.85, 1.6], [-659.5, 1.9, 4.8], pushK(f, 2483, 0.0012), { fov: 42 });
-const S21b = (f: number) => dolly([-664.0, 1.7, 2.4], [-659.8, 1.85, 4.9], pushK(f, 2530, 0.0020, 0.003, 30), { fov: 36, roll: 0.03 });
+const S21a = (f: number) => dolly([-660.5, 2.0, 0.8], [-659.8, 2.2, 5.8], pushK(f, 2483, 0.0012), { fov: 46 });
+const S21b = (f: number) => dolly([-660.2, 1.9, 1.8], [-659.7, 2.15, 5.8], pushK(f, 2530, 0.0020, 0.003, 30), { fov: 42, roll: 0.03 });
 // 22: the empty night sky over the observatory
 const S22a = (f: number) => dolly([-540, 4.2, -22], [OBS_X, 10, 16], pushK(f, 2662, 0.0010), { fov: 50, roll: -0.02 });
 const S22b = (f: number) => dolly([-540, 4.8, -17], [OBS_X, 12, 20], pushK(f, 2700, 0.0014), { fov: 44, roll: 0.03 });
@@ -306,7 +306,7 @@ export const DOF: Dof[] = [
   { f: 2378, cInf: 0 },
   { f: 2420, cInf: 10, focus: () => FOCUS.street },
   { f: 2483, cInf: 0 },
-  { f: 2530, cInf: 12, focus: () => FOCUS.window },
+  { f: 2530, cInf: 12, focus: () => [-659.5, 2.1, 4.6] as V3 },
   { f: 2662, cInf: 0 },
   { f: 2700, cInf: 8, focus: () => FOCUS.sky },
 ];
