@@ -578,6 +578,7 @@ export class World {
     const b = new Batch(), X = ANALOG_X;
     b.add(quadUp(X - 9, X + 9, -7, 7, 9, 7, 0.1), lam("anaGround", () => ({ map: rep(grassHD(), 8, 6), color: "#d4e7bd" })));
     b.add(boxGeo(V(X - 2.4, 0.9, -0.9), V(X + 2.4, 1.04, 0.9), 0), this.M.plank);
+    b.add(boxGeo(V(X - 2.35, 1.04, -0.02), V(X + 2.35, 1.055, 0.72), 0), lam("dominoRunner", () => ({ color: "#264c46" })));
     for (const dx of [-2.1, 2.1]) for (const dz of [-0.65, 0.65]) b.add(boxGeo(V(X + dx - 0.08, 0.1, dz - 0.08), V(X + dx + 0.08, 0.9, dz + 0.08), 0), this.M.wood);
     b.build(this.analog);
     // dominoes
@@ -585,7 +586,7 @@ export class World {
     const dot = lam("dominoDot", () => ({ color: "#30323a" }));
     for (let i = 0; i < 13; i++) {
       const x = -1.86 + i * 0.31;
-      const g = new THREE.Group(); g.position.set(X + x, 1.04, 0.35);
+      const g = new THREE.Group(); g.position.set(X + x, 1.055, 0.35);
       const db = new Batch();
       db.add(boxGeo(V(-0.055, 0, -0.17), V(0.055, 0.62, 0.17), 0), dm);
       for (const yy of [0.18, 0.44]) db.add(new THREE.CylinderGeometry(0.028, 0.028, 0.012, 8).rotateX(Math.PI / 2), dot, new THREE.Matrix4().makeTranslation(0, yy, 0.171));
@@ -599,7 +600,7 @@ export class World {
     pb.add(new THREE.ConeGeometry(0.22, 0.54, 12).translate(0, 0, 0), lam("popperCone", () => ({ color: "#d35348" })));
     pb.add(new THREE.CylinderGeometry(0.23, 0.23, 0.06, 12), lam("popperRim", () => ({ color: "#f0c95a" })), new THREE.Matrix4().makeTranslation(0, -0.25, 0));
     pb.build(pg); this.popper = pg; this.analog.add(pg);
-    this.popperBurst = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex(), color: new THREE.Color(4.0, 3.6, 2.8), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    this.popperBurst = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex(), color: new THREE.Color(2.4, 2.1, 1.6), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
     this.popperBurst.position.set(X, 2.75, 0.35); this.popperBurst.scale.setScalar(2.2); this.popperBurst.layers.set(NOINK); this.analog.add(this.popperBurst);
     // confetti
     for (let i = 0; i < 26; i++) {
@@ -831,10 +832,10 @@ export class World {
     if (this.analog.visible) {
       const pop = id === 15 || id === 16 ? 60.35 : 99;
       const dt = t - pop;
-      this.popperBurst.visible = dt >= 0 && dt < 1.2;
+      this.popperBurst.visible = dt >= 0 && dt < 0.8;
       if (this.popperBurst.visible) {
-        this.popperBurst.scale.setScalar(2.0 + dt * 2.4);
-        (this.popperBurst.material as THREE.SpriteMaterial).opacity = Math.max(0, 0.85 - dt * 0.7);
+        this.popperBurst.scale.setScalar(0.8 + dt * 1.2);
+        (this.popperBurst.material as THREE.SpriteMaterial).opacity = Math.max(0, 0.45 - dt * 0.5);
       }
       this.popper.visible = t < pop + 0.1;
       for (const d of this.dominoes) {

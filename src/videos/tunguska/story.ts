@@ -160,7 +160,7 @@ const S1c = (f: number) => dolly([26, 15, 38], [0, 7, 0], pushK(f, 170, 0.0022),
 const S2a = (f: number) => dolly([38, 11, 43], [-4, 0.8, -4], pushK(f, 250, 0.0015), { fov: 48 });
 const S2b = (f: number) => dolly([18, 6.2, 22], [0, 0.7, 0], pushK(f, 295, 0.0018), { fov: 42, roll: 0.03 });
 // 3: the camp wide, river behind
-const S3a = (f: number) => dolly([-83, 3.8, 13], [-97, 1.4, 31], pushK(f, 340, 0.0013), { fov: 46, roll: -0.02 });
+const S3a = (f: number) => dolly([-86.5, 3.2, 18.5], [-97, 1.4, 31], pushK(f, 340, 0.0013), { fov: 46, roll: -0.02 });
 const S3b = (f: number) => dolly([-88, 2.7, 20], [-96, 1.2, 30], pushK(f, 430, 0.0018), { fov: 40, roll: 0.03 });
 // 4: herder close
 const S4a = (f: number) => dolly([-90.5, 1.75, 26.5], FOCUS.herder, pushK(f, 510, 0.0016), { fov: 38 });
@@ -178,8 +178,8 @@ const S7b = (f: number) => dolly([-162.2, 1.8, 40.3], FOCUS.seated, pushK(f, 990
 const S8a = (f: number) => dolly([34, 16, 46], [0, 2, 0], pushK(f, 1056, 0.0013), { fov: 50, roll: 0.03 });
 const S8b = (f: number) => dolly([20, 9, 27], [0, 1.5, 0], pushK(f, 1120, 0.0020), { fov: 44, roll: -0.04 });
 // 9: low among the fallen trunks
-const S9a = (f: number) => dolly([16, 2.0, 18], FOCUS.logs, pushK(f, 1170, 0.0015), { fov: 46, roll: 0.02 });
-const S9b = (f: number) => dolly([8, 1.35, 9], FOCUS.logs, pushK(f, 1220, 0.0020, 0.003, 30), { fov: 40, roll: -0.05 });
+const S9a = (f: number) => dolly([8, 2.2, 8], [30, 1.3, 30], pushK(f, 1170, 0.0015), { fov: 48, roll: 0.02 });
+const S9b = (f: number) => dolly([2, 1.5, 2], [18, 1.0, 18], pushK(f, 1220, 0.0018, 0.002, 30), { fov: 42, roll: -0.05 });
 // 10: the village under the glowing night sky
 const S10a = (f: number) => dolly([-84, 3.4, 16], [-97, 1.2, 31], pushK(f, 1264, 0.0012), { fov: 48, roll: -0.02 });
 const S10b = (f: number) => dolly([-90, 2.3, 23], [FOCUS.glowCamp[0], 1.2, 31], pushK(f, 1310, 0.0017), { fov: 40, roll: 0.03 });
@@ -194,11 +194,11 @@ const S13a = (f: number) => dolly([-11, 2.2, 14], [0, 1.2, 0], pushK(f, 1570, 0.
 const S13b = (f: number) => dolly([-5.5, 1.6, 8], [0, 0.8, 0], pushK(f, 1660, 0.0017), { fov: 38, roll: 0.03 });
 const S13c = (f: number) => dolly([-2.4, 1.35, 4], [0, 0.45, 0], pushK(f, 1715, 0.0020, 0.0025, 26), { fov: 32, roll: -0.04 });
 // 14-16: the domino table
-const S14a = (f: number) => dolly([-420, 2.1, -5.8], [ANALOG_X, 1.6, 0.5], pushK(f, 1758, 0.0012), { fov: 38 });
-const S15a = (f: number) => dolly([-421.5, 1.8, -4.0], [ANALOG_X, 1.65, 0.5], pushK(f, 1802, 0.0016), { fov: 32, roll: 0.02 });
-const S15b = (f: number) => dolly([-422.5, 1.55, -2.8], [ANALOG_X, 1.6, 0.5], pushK(f, 1840, 0.0020), { fov: 28, roll: -0.03 });
-const S16a = (f: number) => dolly([-424, 1.5, -3.0], [ANALOG_X, 1.55, 1.5], pushK(f, 1895, 0.0014), { fov: 34, roll: -0.02 });
-const S16b = (f: number) => dolly([-418, 1.42, 3.6], [ANALOG_X, 1.55, 0.5], pushK(f, 1960, 0.0018), { fov: 30, roll: 0.04 });
+const S14a = (f: number) => dolly([-426.5, 2.8, -5.0], [ANALOG_X, 1.7, 0.35], pushK(f, 1758, 0.0012), { fov: 46 });
+const S15a = (f: number) => dolly([-425.6, 2.5, -4.2], [ANALOG_X, 1.75, 0.35], pushK(f, 1802, 0.0016), { fov: 40, roll: 0.02 });
+const S15b = (f: number) => dolly([-424.6, 2.2, -3.4], [ANALOG_X, 1.7, 0.35], pushK(f, 1840, 0.0020), { fov: 36, roll: -0.03 });
+const S16a = (f: number) => dolly([-425.5, 2.8, -4.0], [ANALOG_X, 1.3, 0.35], pushK(f, 1895, 0.0014), { fov: 42, roll: -0.02 });
+const S16b = (f: number) => dolly([-416.5, 2.8, 4.2], [ANALOG_X, 1.2, 0.35], pushK(f, 1960, 0.0018), { fov: 44, roll: 0.04 });
 // 17-18: the airburst over the forest
 const S17a = (f: number) => dolly([-12, 3.4, 30], [0, 19, 0], pushK(f, 2053, 0.0013), { fov: 54, roll: 0.02 });
 const S17b = (f: number) => dolly([-7, 2.6, 22], [0, 18, 0], pushK(f, 2085, 0.0018), { fov: 46, roll: -0.04 });
@@ -282,7 +282,7 @@ export const DOF: Dof[] = [
   { f: 1056, cInf: 0 },
   { f: 1120, cInf: 9 },
   { f: 1170, cInf: 10 },
-  { f: 1220, cInf: 14, focus: () => FOCUS.logs },
+  { f: 1220, cInf: 14, focus: () => [24, 1.0, 24] as V3 },
   { f: 1264, cInf: 0 },
   { f: 1310, cInf: 11, focus: () => FOCUS.glowCamp },
   { f: 1360, cInf: 9, focus: () => FOCUS.london },
