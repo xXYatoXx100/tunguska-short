@@ -125,11 +125,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install ffmpeg binary
+      # NOTE: do NOT use ffmpeg-static here. Its prebuilt binary mis-handles the
+      # concat filter and silently resamples 30fps -> 25fps (dropping ~460 frames).
+      # The distro ffmpeg installed via apt concatenates the identical 30fps chunks
+      # losslessly. Verified locally: same inputs -> 2757 frames @ 30fps.
+      - name: Install ffmpeg (distro build)
         run: |
-          npm install --no-audit --no-fund ffmpeg-static
-          test -x node_modules/ffmpeg-static/ffmpeg || { echo "ffmpeg-static did not install"; ls node_modules/ffmpeg-static; exit 1; }
-          echo "FF=$PWD/node_modules/ffmpeg-static/ffmpeg" >> "$GITHUB_ENV"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          FF=$(command -v ffmpeg)
+          test -x "$FF" || { echo "no ffmpeg binary found"; exit 1; }
+          ffmpeg -version | head -1 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "FF=$FF" >> "$GITHUB_ENV"
       - name: Download current-run artifacts
         if: ${{ !inputs.assemble_only }}
         uses: actions/download-artifact@v4
@@ -163,26 +170,31 @@ jobs:
             INPUTS="$INPUTS -i parts/out/part-$ID.mp4"
             LEAD=3; [ "$n" -eq 1 ] && LEAD=0
             [ "$FIRST" = 0 ] && FILTER="$FILTER;"
-            FILTER="${FILTER}[$((n-1)):v]trim=start_frame=$LEAD,setpts=PTS-STARTPTS[v$ID]"
+            # fps=30 re-stamps every trimmed frame to a strict 30fps grid so the
+            # concat output can never collapse to another rate.
+            FILTER="${FILTER}[$((n-1)):v]trim=start_frame=$LEAD,setpts=PTS-STARTPTS,fps=30[v$ID]"
             FIRST=0
           done
           FILTER="$FILTER;"
           for n in $(seq 1 20); do ID=$(printf '%02d' "$n"); FILTER="$FILTER[v$ID]"; done
           FILTER="${FILTER}concat=n=20:v=1:a=0[out]"
           "$FF" -y $INPUTS -filter_complex "$FILTER" -map "[out]" \
-            -c:v libx264 -crf 16 -preset veryfast -pix_fmt yuv420p silent.mp4
+            -c:v libx264 -crf 16 -preset veryfast -pix_fmt yuv420p -r 30 silent.mp4
           "$FF" -y -i silent.mp4 -i soundtrack/audio/mix.wav \
             -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k \
             -shortest -movflags +faststart final.mp4
           "$FF" -i final.mp4 2>&1 | grep -E "Duration|Stream" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Verify picture, sound and chunk joins
         run: |
-          DUR=$("$FF" -i final.mp4 2>&1 | sed -n 's/.*Duration: 00:00:\([0-9.]*\).*/\1/p')
-          FRAMES=$("$FF" -i final.mp4 -map 0:v:0 -c copy -f null - 2>&1 | sed -n 's/.*frame=\s*\([0-9]*\).*/\1/p' | tail -1)
-          echo "duration $DUR s, decoded frames $FRAMES" | tee -a "$GITHUB_STEP_SUMMARY"
-          test "$FRAMES" = "2757" || { echo "expected 2757 frames, got $FRAMES"; exit 1; }
+          DUR=$("$FF" -i final.mp4 2>&1 | sed -n 's/.*Duration: \([0-9:.]*\).*/\1/p' | head -1)
+          FPS=$("$FF" -i final.mp4 2>&1 | grep -oE '[0-9.]+ fps' | head -1 | grep -oE '[0-9.]+')
+          FRAMES=$("$FF" -i final.mp4 -map 0:v:0 -f null - 2>&1 | grep -oE 'frame=[ ]*[0-9]+' | tail -1 | grep -oE '[0-9]+')
+          echo "duration $DUR, fps $FPS, decoded frames $FRAMES" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$FRAMES" = "2757" || { echo "expected 2757 frames, got '$FRAMES'"; exit 1; }
+          test "$FPS" = "30" || { echo "expected 30 fps, got '$FPS'"; exit 1; }
           "$FF" -hide_banner -nostats -i final.mp4 -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 | sed -n '/Summary:/,/Peak:/p' | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Luma scan for pale chunk-boundary flashes
+        if: ${{ always() }}
         run: |
           "$FF" -v error -i final.mp4 -vf "signalstats,metadata=print:file=luma.txt" -an -f null -
           python3 - <<'PY'
@@ -197,14 +209,16 @@ jobs:
                   jumps.append((f1,round(y0,3),round(y1,3)))
           print(f"luma rows {len(rows)}; suspect frames {jumps[:40]}")
           PY
-          ffmpeg -hide_banner -nostats -i final.mp4 -vf "fps=1/2,scale=180:320,tile=8x6" -frames:v 1 review-sheet.jpg
+          "$FF" -hide_banner -nostats -i final.mp4 -vf "fps=1/2,scale=180:320,tile=8x6" -frames:v 1 review-sheet.jpg
       - name: Upload final video
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: tunguska-short-final
           path: final.mp4
           retention-days: 30
       - name: Upload review sheet
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: review-sheet
