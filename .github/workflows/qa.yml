@@ -25,7 +25,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download ${{ inputs.run_id }} -n tunguska-short-final -D vid
+          gh run download ${{ inputs.run_id }} -n tunguska-short-final -D vid -R xXYatoXx100/tunguska-short
           ls -la vid
       - name: Frame-level luma scan
         run: |
