@@ -1,0 +1,96 @@
+name: QA the assembled short (frame-level flash scan + suspect frames)
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Run ID that holds the tunguska-short-final artifact
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          echo "FF=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+      - name: Get the final video
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download ${{ inputs.run_id }} -n tunguska-short-final -D vid
+          ls -la vid
+      - name: Frame-level luma scan
+        run: |
+          "$FF" -v error -i vid/final.mp4 -vf "signalstats,metadata=print:file=luma.txt" -an -f null -
+          python3 - <<'PY'
+          import re, json
+          # metadata=print emits a block per frame:
+          #   frame:0  pts:..  pts_time:..
+          #   lavfi.signalstats.YAVG=16.000000
+          # so track the current frame and read YAVG from following lines.
+          recs = []
+          cur = None
+          for line in open('luma.txt'):
+              m = re.match(r'\s*frame:(\d+)', line)
+              if m:
+                  cur = int(m.group(1)); continue
+              m2 = re.search(r'lavfi\.signalstats\.YAVG=([0-9.]+)', line)
+              if m2 and cur is not None:
+                  recs.append((cur, float(m2.group(1))))
+          recs.sort()
+          ys = [y for _, y in recs]
+          print(f"frames parsed: {len(recs)}  YAVG min {min(ys):.3f} max {max(ys):.3f} mean {sum(ys)/len(ys):.3f}")
+          # pale frames (near-white) and hard jumps (2-3 frame flashes)
+          pale = [(f, round(y,3)) for f, y in recs if y > 0.80]
+          jumps = []
+          for (f0,y0),(f1,y1) in zip(recs, recs[1:]):
+              if abs(y1 - y0) > 0.15:
+                  jumps.append((f1, round(y0,3), round(y1,3)))
+          print(f"pale frames (YAVG>0.80): {pale[:60]}")
+          print(f"big luma jumps (>0.15): {jumps[:60]}")
+          # pick suspect frames to export: pale ones + a spot every ~4s
+          suspects = [f for f,_ in pale]
+          for f,_,_ in jumps:
+              suspects.append(f)
+              suspects.append(f-1)
+          suspects = sorted(set(f for f in suspects if 0 <= f < len(recs)))
+          spot = list(range(0, len(recs), 120))  # ~every 4s
+          pick = sorted(set(suspects[:24] + spot[:24]))
+          json.dump({"pale": pale, "jumps": jumps, "frames": pick, "total": len(recs)},
+                    open('qa.json','w'))
+          print("exporting frames:", pick)
+          PY
+      - name: Export suspect + spot frames and tile them
+        run: |
+          mkdir -p qa
+          python3 - <<'PY'
+          import json, subprocess, os
+          d = json.load(open('qa.json'))
+          ff = os.environ['FF']
+          for i, f in enumerate(d['frames']):
+              t = f / 30.0
+              subprocess.run([ff, "-v", "error", "-y", "-ss", f"{t:.3f}", "-i", "vid/final.mp4",
+                              "-frames:v", "1", "-vf", "scale=300:-1", f"qa/f{i:03d}_frame{f}.png"], check=True)
+          print("exported", len(d['frames']))
+          PY
+          # tile the small frames into one sheet (6 per row)
+          "$FF" -v error -y -pattern_type glob -i 'qa/f*.png' -vf "tile=6x4:padding=6:margin=6" -frames:v 1 qa-sheet.jpg || true
+          ls -la qa/ | head; echo "sheet:"; ls -la qa-sheet.jpg || true
+      - name: Upload QA sheet and data
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-sheet
+          path: |
+            qa-sheet.jpg
+            qa.json
+            luma.txt
+          retention-days: 30
